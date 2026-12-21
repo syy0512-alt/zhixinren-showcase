@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智心人 PsyCareAI 智能体架构图 V3.0</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .header .version {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 4px 14px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .content { padding: 30px; }
+        .section { margin-bottom: 40px; }
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        svg { display: block; margin: 0 auto; }
+        .node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .node:hover { filter: brightness(1.1); }
+        .node-rect {
+            rx: 8;
+            ry: 8;
+            stroke-width: 2;
+        }
+        .node-text {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            font-size: 12px;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+        .edge {
+            stroke: #666;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+        }
+        .edge-crisis {
+            stroke: #D32F2F;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead-red);
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        .info-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .info-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .info-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .info-card li {
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        .info-card li:last-child { border-bottom: none; }
+        .info-panel {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 15px;
+            display: none;
+        }
+        .info-panel h4 {
+            color: #4a3f9f;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .info-panel .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: white;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        .info-panel p {
+            font-size: 13px;
+            color: #444;
+            line-height: 1.7;
+        }
+        .info-panel .close-btn {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #888;
+        }
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        code {
+            background: #eef;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 智心人 PsyCareAI 智能体架构图</h1>
+            <p>心理咨询多智能体系统 · 全阶层普惠版 V8.0 配套架构</p>
+            <div class="version">V3.0 全库并行检索架构 · qwen2.5:3b · Xinference bge-reranker-v2-m3 精排 · 2026-09-18</div>
+        </div>
+
+        <div class="content">
+            <!-- 标签页导航 -->
+            <div class="tab-container">
+                <button class="tab active" onclick="showTab('workflow', this)">主工作流图</button>
+                <button class="tab" onclick="showTab('retrieval', this)">并行检索精排图</button>
+                <button class="tab" onclick="showTab('agents', this)">三智能体协作图</button>
+                <button class="tab" onclick="showTab('deployment', this)">部署架构图</button>
+                <button class="tab" onclick="showTab('sequence', this)">时序图</button>
+            </div>
+
+            <!-- ===================== 主工作流图 ===================== -->
+            <div id="workflow" class="tab-content active">
+                <h3 class="section-title">心理咨询多智能体 - 完整工作流（14 节点 / 18 边）</h3>
+                <div class="diagram-container">
+                    <svg width="2400" height="680" viewBox="0 0 2400 680">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#666" />
+                            </marker>
+                            <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#D32F2F" />
+                            </marker>
+                        </defs>
+
+                        <!-- 三库并行检索分组框 -->
+                        <rect x="1500" y="150" width="200" height="450" fill="none" stroke="#0097A7" stroke-width="2" stroke-dasharray="8,5" rx="10"/>
+                        <text class="node-text" x="1600" y="172" fill="#0097A7" font-size="12" font-weight="bold">三库并行检索</text>
+                        <text class="node-text" x="1600" y="190" fill="#0097A7" font-size="10">（各内置 Reranker 精排）</text>
+
+                        <!-- 开始节点 -->
+                        <g class="node" onclick="showNodeInfo('start')">
+                            <rect class="node-rect" x="40" y="330" width="110" height="60" fill="#4CAF50" stroke="#388E3C"/>
+                            <text class="node-text" x="95" y="352" fill="white">开始</text>
+                            <text class="node-text" x="95" y="374" fill="#DCEDC8" font-size="10">输入 text</text>
+                        </g>
+
+                        <!-- 安全审核 -->
+                        <g class="node" onclick="showNodeInfo('safety')">
+                            <rect class="node-rect" x="200" y="330" width="140" height="60" fill="#2196F3" stroke="#1976D2"/>
+                            <text class="node-text" x="270" y="352" fill="white">安全审核</text>
+                            <text class="node-text" x="270" y="374" fill="#BBDEFB" font-size="10">qwen2.5:3b · temp=0</text>
+                        </g>
+
+                        <!-- 解析安全审核 -->
+                        <g class="node" onclick="showNodeInfo('parse_safety')">
+                            <rect class="node-rect" x="400" y="330" width="140" height="60" fill="#FF9800" stroke="#F57C00"/>
+                            <text class="node-text" x="470" y="352" fill="white">解析安全审核</text>
+                            <text class="node-text" x="470" y="374" fill="#FFF3E0" font-size="10">提取 action / reason</text>
+                        </g>
+
+                        <!-- 风险判断 -->
+                        <g class="node" onclick="showNodeInfo('risk')">
+                            <polygon points="710,300 810,360 710,420 610,360" fill="#9C27B0" stroke="#7B1FA2" stroke-width="2"/>
+                            <text class="node-text" x="710" y="352" fill="white">风险判断</text>
+                            <text class="node-text" x="710" y="374" fill="#E1BEE7" font-size="10">IF / ELSE</text>
+                        </g>
+
+                        <!-- 危机回复（高危分支） -->
+                        <g class="node" onclick="showNodeInfo('crisis')">
+                            <rect class="node-rect" x="880" y="120" width="150" height="60" fill="#F44336" stroke="#D32F2F"/>
+                            <text class="node-text" x="955" y="142" fill="white">危机回复</text>
+                            <text class="node-text" x="955" y="164" fill="#FFCDD2" font-size="10">qwen2.5:3b · 热线兜底</text>
+                        </g>
+
+                        <!-- 查询分解 -->
+                        <g class="node" onclick="showNodeInfo('decompose')">
+                            <rect class="node-rect" x="880" y="330" width="140" height="60" fill="#2196F3" stroke="#1976D2"/>
+                            <text class="node-text" x="950" y="352" fill="white">查询分解</text>
+                            <text class="node-text" x="950" y="374" fill="#BBDEFB" font-size="10">qwen2.5:3b · 书记员</text>
+                        </g>
+
+                        <!-- 解析分解 -->
+                        <g class="node" onclick="showNodeInfo('parse_decompose')">
+                            <rect class="node-rect" x="1090" y="330" width="130" height="60" fill="#FF9800" stroke="#F57C00"/>
+                            <text class="node-text" x="1155" y="352" fill="white">解析分解</text>
+                            <text class="node-text" x="1155" y="374" fill="#FFF3E0" font-size="10">提取子问题数组</text>
+                        </g>
+
+                        <!-- 合并子问题 -->
+                        <g class="node" onclick="showNodeInfo('join')">
+                            <rect class="node-rect" x="1290" y="330" width="140" height="60" fill="#FF9800" stroke="#F57C00"/>
+                            <text class="node-text" x="1360" y="352" fill="white">合并子问题</text>
+                            <text class="node-text" x="1360" y="374" fill="#FFF3E0" font-size="10">拼接 query_string</text>
+                        </g>
+
+                        <!-- 三个并行检索节点 -->
+                        <g class="node" onclick="showNodeInfo('med_kb')">
+                            <rect class="node-rect" x="1520" y="190" width="170" height="62" fill="#00BCD4" stroke="#0097A7"/>
+                            <text class="node-text" x="1605" y="214" fill="white">药物知识检索</text>
+                            <text class="node-text" x="1605" y="236" fill="#B2EBF2" font-size="10">top_k=5 · 内置精排</text>
+                        </g>
+                        <g class="node" onclick="showNodeInfo('dis_kb')">
+                            <rect class="node-rect" x="1520" y="329" width="170" height="62" fill="#00BCD4" stroke="#0097A7"/>
+                            <text class="node-text" x="1605" y="353" fill="white">疾病知识检索</text>
+                            <text class="node-text" x="1605" y="375" fill="#B2EBF2" font-size="10">top_k=5 · 内置精排</text>
+                        </g>
+                        <g class="node" onclick="showNodeInfo('ind_kb')">
+                            <rect class="node-rect" x="1520" y="468" width="170" height="62" fill="#00BCD4" stroke="#0097A7"/>
+                            <text class="node-text" x="1605" y="492" fill="white">行业知识检索</text>
+                            <text class="node-text" x="1605" y="514" fill="#B2EBF2" font-size="10">top_k=5 · 内置精排</text>
+                        </g>
+
+                        <!-- 合并检索结果 -->
+                        <g class="node" onclick="showNodeInfo('merge')">
+                            <rect class="node-rect" x="1770" y="330" width="140" height="60" fill="#FF9800" stroke="#F57C00"/>
+                            <text class="node-text" x="1840" y="352" fill="white">合并检索结果</text>
+                            <text class="node-text" x="1840" y="374" fill="#FFF3E0" font-size="10">三库分组拼接</text>
+                        </g>
+
+                        <!-- 咨询师回复 -->
+                        <g class="node" onclick="showNodeInfo('counselor')">
+                            <rect class="node-rect" x="1980" y="330" width="140" height="60" fill="#2196F3" stroke="#1976D2"/>
+                            <text class="node-text" x="2050" y="352" fill="white">咨询师回复</text>
+                            <text class="node-text" x="2050" y="374" fill="#BBDEFB" font-size="10">qwen2.5:3b · temp=0.7</text>
+                        </g>
+
+                        <!-- 结束节点 -->
+                        <g class="node" onclick="showNodeInfo('end')">
+                            <rect class="node-rect" x="2190" y="330" width="120" height="60" fill="#4CAF50" stroke="#388E3C"/>
+                            <text class="node-text" x="2250" y="352" fill="white">正常结束</text>
+                            <text class="node-text" x="2250" y="374" fill="#DCEDC8" font-size="10">final_response</text>
+                        </g>
+
+                        <!-- 连线：主链路 -->
+                        <line class="edge" x1="150" y1="360" x2="200" y2="360"/>
+                        <line class="edge" x1="340" y1="360" x2="400" y2="360"/>
+                        <line class="edge" x1="540" y1="360" x2="610" y2="360"/>
+
+                        <!-- 高危分支：风险判断 -> 危机回复 -->
+                        <polyline class="edge-crisis" points="710,300 710,150 880,150"/>
+                        <text x="740" y="135" fill="#D32F2F" font-size="11">INTERRUPT（高危）</text>
+
+                        <!-- 安全分支：风险判断 -> 查询分解 -->
+                        <line class="edge" x1="810" y1="360" x2="880" y2="360"/>
+                        <text x="845" y="345" fill="#388E3C" font-size="11">PROCEED（安全）</text>
+
+                        <line class="edge" x1="1020" y1="360" x2="1090" y2="360"/>
+                        <line class="edge" x1="1220" y1="360" x2="1290" y2="360"/>
+
+                        <!-- 扇出：合并子问题 -> 三库并行检索 -->
+                        <polyline class="edge" points="1430,360 1472,360 1472,221 1520,221"/>
+                        <line class="edge" x1="1430" y1="360" x2="1520" y2="360"/>
+                        <polyline class="edge" points="1430,360 1472,360 1472,499 1520,499"/>
+
+                        <!-- 汇聚：三库 -> 合并检索结果 -->
+                        <polyline class="edge" points="1690,221 1732,221 1732,360 1770,360"/>
+                        <line class="edge" x1="1690" y1="360" x2="1770" y2="360"/>
+                        <polyline class="edge" points="1690,499 1732,499 1732,360 1770,360"/>
+
+                        <line class="edge" x1="1910" y1="360" x2="1980" y2="360"/>
+                        <line class="edge" x1="2120" y1="360" x2="2190" y2="360"/>
+
+                        <!-- 危机回复 -> 正常结束（e18） -->
+                        <polyline class="edge-crisis" points="1030,150 2250,150 2250,330" stroke-dasharray="7,5"/>
+                        <text x="1600" y="140" fill="#D32F2F" font-size="11">危机回复直达结束节点（不进入检索与咨询链路）</text>
+                    </svg>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4CAF50;"></div>
+                        <span>开始/结束节点</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2196F3;"></div>
+                        <span>LLM 节点（qwen2.5:3b）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #FF9800;"></div>
+                        <span>代码节点（Python）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9C27B0;"></div>
+                        <span>条件判断节点</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00BCD4;"></div>
+                        <span>知识库检索节点（内置精排）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #F44336;"></div>
+                        <span>危机处理分支</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="border: 2px dashed #0097A7; background: white;"></div>
+                        <span>三库并行检索组</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h4>架构要点（V3.0 全库并行检索版）</h4>
+                    <ul>
+                        <li><strong>全库并行</strong>：删除领域分类与路由节点，所有问题同时检索药物、疾病、行业三大知识库，跨领域问题（如"精神病有什么症状，该吃什么药？"）零漏检</li>
+                        <li><strong>内置精排</strong>：每个检索节点内置 Xinference <code>bge-reranker-v2-m3</code> 精排（top_k=5、score_threshold=0.3），先粗召回后精排序</li>
+                        <li><strong>安全硬编码</strong>：安全审核 → 风险判断 → 危机回复为固定逻辑分支，不依赖 Agent 自主决策，高危言论 100% 拦截</li>
+                        <li><strong>统一出口</strong>：危机回复与正常咨询回复均汇于"正常结束"节点输出 <code>final_response</code></li>
+                        <li><strong>模型升级</strong>：全部 LLM 节点由 qwen2.5:1.5b 升级为 <code>qwen2.5:3b</code>，对话专业性与逻辑能力显著提升</li>
+                    </ul>
+                </div>
+
+                <div id="infoPanel" class="info-panel">
+                    <button class="close-btn" onclick="hideNodeInfo()">✕</button>
+                    <h4 id="infoTitle"></h4>
+                    <div id="infoTags"></div>
+                    <p id="infoBody"></p>
+                </div>
+            </div>
+
+            <!-- ===================== 并行检索精排图 ===================== -->
+            <div id="retrieval" class="tab-content">
+                <h3 class="section-title">三库并行检索与双层精排架构</h3>
+                <div class="diagram-container">
+                    <svg width="1150" height="700" viewBox="0 0 1150 700">
+                        <defs>
+                            <marker id="arrowhead2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#666" />
+                            </marker>
+                        </defs>
+
+                        <!-- 用户问题 -->
+                        <g class="node">
+                            <rect class="node-rect" x="475" y="20" width="200" height="50" fill="#E3F2FD" stroke="#2196F3" stroke-width="3"/>
+                            <text class="node-text" x="575" y="50" fill="#1976D2" font-size="14">用户问题</text>
+                        </g>
+
+                        <!-- 查询分解 -->
+                        <g class="node">
+                            <rect class="node-rect" x="460" y="110" width="230" height="60" fill="#E3F2FD" stroke="#2196F3" stroke-width="3"/>
+                            <text class="node-text" x="575" y="132" fill="#1976D2" font-size="13">查询分解（书记员 LLM）</text>
+                            <text class="node-text" x="575" y="154" fill="#666" font-size="10">拆解 3-5 个检索子问题</text>
+                        </g>
+
+                        <!-- 合并子问题 -->
+                        <g class="node">
+                            <rect class="node-rect" x="475" y="210" width="200" height="50" fill="#FFF3E0" stroke="#FF9800" stroke-width="3"/>
+                            <text class="node-text" x="575" y="240" fill="#F57C00" font-size="13">合并子问题 query_string</text>
+                        </g>
+
+                        <!-- 三个知识库 -->
+                        <g class="node">
+                            <rect class="node-rect" x="60" y="320" width="280" height="120" fill="#E0F7FA" stroke="#00BCD4" stroke-width="3"/>
+                            <text class="node-text" x="200" y="345" fill="#0097A7" font-size="14" font-weight="bold">药物知识库</text>
+                            <text class="node-text" x="200" y="368" fill="#666" font-size="11">适应症 · 用法用量 · 副作用 · 相互作用</text>
+                            <text class="node-text" x="200" y="390" fill="#666" font-size="11">top_k=5 · score_threshold=0.3</text>
+                            <text class="node-text" x="200" y="412" fill="#0097A7" font-size="11">内置 Xinference bge-reranker-v2-m3 精排</text>
+                        </g>
+
+                        <g class="node">
+                            <rect class="node-rect" x="435" y="320" width="280" height="120" fill="#E0F7FA" stroke="#00BCD4" stroke-width="3"/>
+                            <text class="node-text" x="575" y="345" fill="#0097A7" font-size="14" font-weight="bold">疾病知识库</text>
+                            <text class="node-text" x="575" y="368" fill="#666" font-size="11">症状 · 诊断标准 · 病因 · 鉴别诊断</text>
+                            <text class="node-text" x="575" y="390" fill="#666" font-size="11">top_k=5 · score_threshold=0.3</text>
+                            <text class="node-text" x="575" y="412" fill="#0097A7" font-size="11">内置 Xinference bge-reranker-v2-m3 精排</text>
+                        </g>
+
+                        <g class="node">
+                            <rect class="node-rect" x="810" y="320" width="280" height="120" fill="#E0F7FA" stroke="#00BCD4" stroke-width="3"/>
+                            <text class="node-text" x="950" y="345" fill="#0097A7" font-size="14" font-weight="bold">行业知识库</text>
+                            <text class="node-text" x="950" y="368" fill="#666" font-size="11">学习路径 · 伦理规范 · 行业标准</text>
+                            <text class="node-text" x="950" y="390" fill="#666" font-size="11">top_k=5 · score_threshold=0.3</text>
+                            <text class="node-text" x="950" y="412" fill="#0097A7" font-size="11">内置 Xinference bge-reranker-v2-m3 精排</text>
+                        </g>
+
+                        <!-- 并行标注 -->
+                        <text x="575" y="300" fill="#0097A7" font-size="13" text-anchor="middle" font-weight="bold">⬇ 三库并行 · 同时检索 · 零漏检 ⬇</text>
+
+                        <!-- 合并检索结果 -->
+                        <g class="node">
+                            <rect class="node-rect" x="435" y="490" width="280" height="55" fill="#FFF3E0" stroke="#FF9800" stroke-width="3"/>
+                            <text class="node-text" x="575" y="512" fill="#F57C00" font-size="13">合并检索结果（代码节点）</text>
+                            <text class="node-text" x="575" y="532" fill="#666" font-size="10">按 药物/疾病/行业 三段分组拼接</text>
+                        </g>
+
+                        <!-- 咨询师回复 -->
+                        <g class="node">
+                            <rect class="node-rect" x="435" y="590" width="280" height="55" fill="#E3F2FD" stroke="#2196F3" stroke-width="3"/>
+                            <text class="node-text" x="575" y="612" fill="#1976D2" font-size="13">咨询师回复（context 注入）</text>
+                            <text class="node-text" x="575" y="632" fill="#666" font-size="10">merged_knowledge → #context#</text>
+                        </g>
+
+                        <!-- 连线 -->
+                        <line x1="575" y1="70" x2="575" y2="110" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                        <line x1="575" y1="170" x2="575" y2="210" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+
+                        <polyline points="575,260 575,285 200,285 200,320" fill="none" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                        <line x1="575" y1="260" x2="575" y2="320" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                        <polyline points="575,260 575,285 950,285 950,320" fill="none" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+
+                        <polyline points="200,440 200,517 435,517" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowhead2)"/>
+                        <line x1="575" y1="440" x2="575" y2="490" stroke="#666" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowhead2)"/>
+                        <polyline points="950,440 950,517 715,517" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowhead2)"/>
+
+                        <line x1="575" y1="545" x2="575" y2="590" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                    </svg>
+                </div>
+
+                <div class="info-card">
+                    <h4>双层精排服务体系</h4>
+                    <ul>
+                        <li><strong>Dify 工作流层（内置精排）</strong>：三个知识库检索节点均启用 <code>reranking_model</code>，由 Xinference（<code>http://host.docker.internal:9997/v1</code>）提供 <code>bge-reranker-v2-m3</code> 重排序，粗召回 top_k*3 候选后精排取 Top 5</li>
+                        <li><strong>后端 RAG 层（my-rerank 服务）</strong>：FastAPI 自建检索（知识库检索测试 API、Milvus+MySQL 融合检索）统一调用本地容器 <code>my-rerank</code>（<code>http://localhost:9999/rerank</code>，模型 BAAI/bge-reranker-v2-m3）精排，禁止云端精排接口</li>
+                        <li><strong>嵌入模型</strong>：全平台词向量统一使用 Ollama 本地 <code>quentinz/bge-large-zh-v1.5:latest</code>，隐私数据不出本机</li>
+                        <li><strong>为什么删除领域路由</strong>：单库路由对跨领域问题（"症状+用药"组合）存在漏检风险，且分类器误判会直接丢失知识；全库并行以少量冗余检索换取 100% 知识覆盖，配合精排保证精度不降</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ===================== 三智能体协作图 ===================== -->
+            <div id="agents" class="tab-content">
+                <h3 class="section-title">三大智能体协作关系（全部基于 qwen2.5:3b）</h3>
+                <div class="diagram-container">
+                    <svg width="1100" height="500" viewBox="0 0 1100 500">
+                        <defs>
+                            <marker id="arrowhead3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#666" />
+                            </marker>
+                        </defs>
+                        <!-- 智能体一 -->
+                        <g class="node">
+                            <rect class="node-rect" x="50" y="100" width="300" height="300" fill="#E3F2FD" stroke="#2196F3" stroke-width="3"/>
+                            <text class="node-text" x="200" y="130" fill="#1976D2" font-size="15" font-weight="bold">智能体一：心理咨询多智能体</text>
+                            <text class="node-text" x="200" y="152" fill="#666" font-size="11">（主工作流 · 14节点18边）</text>
+
+                            <rect x="70" y="168" width="260" height="30" fill="#BBDEFB" rx="4"/>
+                            <text class="node-text" x="200" y="183" fill="#1976D2" font-size="11">· 安全审核 + 风险判断（硬编码安全线）</text>
+
+                            <rect x="70" y="206" width="260" height="30" fill="#BBDEFB" rx="4"/>
+                            <text class="node-text" x="200" y="221" fill="#1976D2" font-size="11">· 查询分解（书记员拆解子问题）</text>
+
+                            <rect x="70" y="244" width="260" height="30" fill="#BBDEFB" rx="4"/>
+                            <text class="node-text" x="200" y="259" fill="#1976D2" font-size="11">· 三库并行检索 · 各内置 Reranker 精排</text>
+
+                            <rect x="70" y="282" width="260" height="30" fill="#BBDEFB" rx="4"/>
+                            <text class="node-text" x="200" y="297" fill="#1976D2" font-size="11">· 咨询师回复（CBT 共情 · 免责声明）</text>
+
+                            <rect x="70" y="320" width="260" height="30" fill="#BBDEFB" rx="4"/>
+                            <text class="node-text" x="200" y="335" fill="#1976D2" font-size="11">· 危机干预分支（24h 热线兜底）</text>
+
+                            <rect x="70" y="358" width="260" height="30" fill="#BBDEFB" rx="4"/>
+                            <text class="node-text" x="200" y="373" fill="#1976D2" font-size="11">· 模型：qwen2.5:3b（Ollama 本地推理）</text>
+                        </g>
+
+                        <!-- 智能体二 -->
+                        <g class="node">
+                            <rect class="node-rect" x="400" y="100" width="300" height="300" fill="#FFF3E0" stroke="#FF9800" stroke-width="3"/>
+                            <text class="node-text" x="550" y="130" fill="#F57C00" font-size="15" font-weight="bold">智能体二：会话摘要 Agent</text>
+                            <text class="node-text" x="550" y="152" fill="#666" font-size="11">（异步后处理）</text>
+
+                            <rect x="420" y="168" width="260" height="30" fill="#FFE0B2" rx="4"/>
+                            <text class="node-text" x="550" y="183" fill="#F57C00" font-size="11">· 会话内容结构化提取</text>
+
+                            <rect x="420" y="206" width="260" height="30" fill="#FFE0B2" rx="4"/>
+                            <text class="node-text" x="550" y="221" fill="#F57C00" font-size="11">· 风险等级评估</text>
+
+                            <rect x="420" y="244" width="260" height="30" fill="#FFE0B2" rx="4"/>
+                            <text class="node-text" x="550" y="259" fill="#F57C00" font-size="11">· 关键事件识别</text>
+
+                            <rect x="420" y="282" width="260" height="30" fill="#FFE0B2" rx="4"/>
+                            <text class="node-text" x="550" y="297" fill="#F57C00" font-size="11">· JSON 格式输出</text>
+
+                            <rect x="420" y="320" width="260" height="30" fill="#FFE0B2" rx="4"/>
+                            <text class="node-text" x="550" y="335" fill="#F57C00" font-size="11">· MySQL 持久化存储</text>
+
+                            <rect x="420" y="358" width="260" height="30" fill="#FFE0B2" rx="4"/>
+                            <text class="node-text" x="550" y="373" fill="#F57C00" font-size="11">· 模型：qwen2.5:3b</text>
+                        </g>
+
+                        <!-- 智能体三 -->
+                        <g class="node">
+                            <rect class="node-rect" x="750" y="100" width="300" height="300" fill="#F3E5F5" stroke="#9C27B0" stroke-width="3"/>
+                            <text class="node-text" x="900" y="130" fill="#7B1FA2" font-size="15" font-weight="bold">智能体三：双 Agent 合规档案</text>
+                            <text class="node-text" x="900" y="152" fill="#666" font-size="11">（合规校验）</text>
+
+                            <rect x="770" y="168" width="260" height="30" fill="#E1BEE7" rx="4"/>
+                            <text class="node-text" x="900" y="183" fill="#7B1FA2" font-size="11">· 档案生成 Agent</text>
+
+                            <rect x="770" y="206" width="260" height="30" fill="#E1BEE7" rx="4"/>
+                            <text class="node-text" x="900" y="221" fill="#7B1FA2" font-size="11">· 黑名单词过滤</text>
+
+                            <rect x="770" y="244" width="260" height="30" fill="#E1BEE7" rx="4"/>
+                            <text class="node-text" x="900" y="259" fill="#7B1FA2" font-size="11">· 合规校验 Agent（对抗）</text>
+
+                            <rect x="770" y="282" width="260" height="30" fill="#E1BEE7" rx="4"/>
+                            <text class="node-text" x="900" y="297" fill="#7B1FA2" font-size="11">· 6 项合规清单审查</text>
+
+                            <rect x="770" y="320" width="260" height="30" fill="#E1BEE7" rx="4"/>
+                            <text class="node-text" x="900" y="335" fill="#7B1FA2" font-size="11">· Markdown 档案渲染</text>
+
+                            <rect x="770" y="358" width="260" height="30" fill="#E1BEE7" rx="4"/>
+                            <text class="node-text" x="900" y="373" fill="#7B1FA2" font-size="11">· 模型：qwen2.5:3b</text>
+                        </g>
+
+                        <!-- 协作箭头 -->
+                        <line x1="350" y1="250" x2="400" y2="250" stroke="#666" stroke-width="3" marker-end="url(#arrowhead3)"/>
+                        <text x="375" y="240" fill="#666" font-size="11" text-anchor="middle">会话结束</text>
+
+                        <line x1="700" y1="250" x2="750" y2="250" stroke="#666" stroke-width="3" marker-end="url(#arrowhead3)"/>
+                        <text x="725" y="240" fill="#666" font-size="11" text-anchor="middle">会话结束</text>
+
+                        <!-- 底部说明 -->
+                        <rect x="50" y="430" width="1000" height="50" fill="#F5F5F5" rx="8"/>
+                        <text class="node-text" x="550" y="455" fill="#333" font-size="13">三大智能体形成完整闭环：咨询（全库并行检索）→ 摘要 → 合规档案，覆盖心理咨询全流程</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- ===================== 部署架构图 ===================== -->
+            <div id="deployment" class="tab-content">
+                <h3 class="section-title">Docker Compose 部署架构（本地全栈）</h3>
+                <div class="diagram-container">
+                    <svg width="1150" height="720" viewBox="0 0 1150 720">
+                        <defs>
+                            <marker id="arrowhead4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#666" />
+                            </marker>
+                        </defs>
+                        <!-- Docker 边界 -->
+                        <rect x="20" y="20" width="830" height="680" fill="none" stroke="#667eea" stroke-width="3" stroke-dasharray="10,5" rx="10"/>
+                        <text x="435" y="45" fill="#667eea" font-size="16" font-weight="bold" text-anchor="middle">Docker Compose 部署环境（Windows11 + Docker Desktop）</text>
+
+                        <!-- Row A: 智心人应用栈 -->
+                        <text x="45" y="80" fill="#7B1FA2" font-size="13" font-weight="bold">智心人应用栈</text>
+                        <g class="node">
+                            <rect class="node-rect" x="40" y="90" width="180" height="75" fill="#F3E5F5" stroke="#9C27B0" stroke-width="2"/>
+                            <text class="node-text" x="130" y="115" fill="#7B1FA2" font-size="13">zxr-frontend</text>
+                            <text class="node-text" x="130" y="135" fill="#666" font-size="11">React + Nginx :8080</text>
+                            <text class="node-text" x="130" y="153" fill="#666" font-size="11">全角色 Web 入口</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="240" y="90" width="180" height="75" fill="#F3E5F5" stroke="#9C27B0" stroke-width="2"/>
+                            <text class="node-text" x="330" y="115" fill="#7B1FA2" font-size="13">zxr-backend</text>
+                            <text class="node-text" x="330" y="135" fill="#666" font-size="11">FastAPI :8001</text>
+                            <text class="node-text" x="330" y="153" fill="#666" font-size="11">业务 API + 权益计费</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="440" y="90" width="180" height="75" fill="#F3E5F5" stroke="#9C27B0" stroke-width="2"/>
+                            <text class="node-text" x="530" y="115" fill="#7B1FA2" font-size="13">zxr-crisis-logger</text>
+                            <text class="node-text" x="530" y="135" fill="#666" font-size="11">:8002</text>
+                            <text class="node-text" x="530" y="153" fill="#666" font-size="11">危机日志审计</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="640" y="90" width="180" height="75" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+                            <text class="node-text" x="730" y="115" fill="#388E3C" font-size="13">MySQL 8.0</text>
+                            <text class="node-text" x="730" y="135" fill="#666" font-size="11">:3306</text>
+                            <text class="node-text" x="730" y="153" fill="#666" font-size="11">业务数据 + 权益账本</text>
+                        </g>
+
+                        <!-- Row B: 数据与中间件 -->
+                        <text x="45" y="205" fill="#388E3C" font-size="13" font-weight="bold">数据与中间件</text>
+                        <g class="node">
+                            <rect class="node-rect" x="40" y="215" width="180" height="75" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+                            <text class="node-text" x="130" y="240" fill="#388E3C" font-size="13">zxr-redis</text>
+                            <text class="node-text" x="130" y="260" fill="#666" font-size="11">Redis :6379</text>
+                            <text class="node-text" x="130" y="278" fill="#666" font-size="11">会话缓存/限流</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="240" y="215" width="180" height="75" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+                            <text class="node-text" x="330" y="240" fill="#388E3C" font-size="13">zxr-neo4j</text>
+                            <text class="node-text" x="330" y="260" fill="#666" font-size="11">:7474 / :7687</text>
+                            <text class="node-text" x="330" y="278" fill="#666" font-size="11">心理知识图谱</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="440" y="215" width="180" height="75" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+                            <text class="node-text" x="530" y="240" fill="#388E3C" font-size="13">zxr-milvus</text>
+                            <text class="node-text" x="530" y="260" fill="#666" font-size="11">Milvus :19530</text>
+                            <text class="node-text" x="530" y="278" fill="#666" font-size="11">业务向量库 + etcd/MinIO</text>
+                        </g>
+
+                        <!-- Row C: AI 服务 -->
+                        <text x="45" y="330" fill="#F57C00" font-size="13" font-weight="bold">AI 推理与精排服务</text>
+                        <g class="node">
+                            <rect class="node-rect" x="40" y="340" width="180" height="75" fill="#FFF3E0" stroke="#FF9800" stroke-width="2"/>
+                            <text class="node-text" x="130" y="362" fill="#F57C00" font-size="13">Ollama（宿主机）</text>
+                            <text class="node-text" x="130" y="382" fill="#666" font-size="11">:11434 · host.docker.internal</text>
+                            <text class="node-text" x="130" y="400" fill="#666" font-size="11">qwen2.5:3b + bge-large-zh</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="240" y="340" width="180" height="75" fill="#FFF3E0" stroke="#FF9800" stroke-width="2"/>
+                            <text class="node-text" x="330" y="362" fill="#F57C00" font-size="13">Xinference</text>
+                            <text class="node-text" x="330" y="382" fill="#666" font-size="11">:9997 · Bearer 鉴权</text>
+                            <text class="node-text" x="330" y="400" fill="#666" font-size="11">bge-reranker-v2-m3</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="440" y="340" width="180" height="75" fill="#FFF3E0" stroke="#FF9800" stroke-width="2"/>
+                            <text class="node-text" x="530" y="362" fill="#F57C00" font-size="13">my-rerank</text>
+                            <text class="node-text" x="530" y="382" fill="#666" font-size="11">:9999 /rerank</text>
+                            <text class="node-text" x="530" y="400" fill="#666" font-size="11">后端 RAG 精排专用</text>
+                        </g>
+
+                        <!-- Row D: Dify 套件 -->
+                        <text x="45" y="455" fill="#1976D2" font-size="13" font-weight="bold">Dify 工作流套件（DSL 0.6.0）</text>
+                        <g class="node">
+                            <rect class="node-rect" x="40" y="465" width="180" height="75" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+                            <text class="node-text" x="130" y="490" fill="#1976D2" font-size="13">Dify Nginx</text>
+                            <text class="node-text" x="130" y="510" fill="#666" font-size="11">:80 入口</text>
+                            <text class="node-text" x="130" y="528" fill="#666" font-size="11">编排界面/DSL 导入</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="240" y="465" width="180" height="75" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+                            <text class="node-text" x="330" y="490" fill="#1976D2" font-size="13">Dify API</text>
+                            <text class="node-text" x="330" y="510" fill="#666" font-size="11">:5001</text>
+                            <text class="node-text" x="330" y="528" fill="#666" font-size="11">多智能体工作流引擎</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="440" y="465" width="180" height="75" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+                            <text class="node-text" x="530" y="490" fill="#1976D2" font-size="13">Dify Web</text>
+                            <text class="node-text" x="530" y="510" fill="#666" font-size="11">:3000</text>
+                            <text class="node-text" x="530" y="528" fill="#666" font-size="11">可视化编排界面</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="640" y="465" width="180" height="75" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+                            <text class="node-text" x="730" y="490" fill="#1976D2" font-size="13">PostgreSQL</text>
+                            <text class="node-text" x="730" y="510" fill="#666" font-size="11">:5432</text>
+                            <text class="node-text" x="730" y="528" fill="#666" font-size="11">Dify 元数据</text>
+                        </g>
+
+                        <!-- Row E: Dify 支撑 -->
+                        <g class="node">
+                            <rect class="node-rect" x="40" y="565" width="180" height="75" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+                            <text class="node-text" x="130" y="590" fill="#1976D2" font-size="13">Weaviate</text>
+                            <text class="node-text" x="130" y="610" fill="#666" font-size="11">向量库</text>
+                            <text class="node-text" x="130" y="628" fill="#666" font-size="11">Dify 知识库存储</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="240" y="565" width="180" height="75" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+                            <text class="node-text" x="330" y="590" fill="#1976D2" font-size="13">Dify Sandbox</text>
+                            <text class="node-text" x="330" y="610" fill="#666" font-size="11">代码节点沙箱</text>
+                            <text class="node-text" x="330" y="628" fill="#666" font-size="11">Python 安全执行</text>
+                        </g>
+                        <g class="node">
+                            <rect class="node-rect" x="440" y="565" width="180" height="75" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+                            <text class="node-text" x="530" y="590" fill="#1976D2" font-size="13">Plugin Daemon</text>
+                            <text class="node-text" x="530" y="610" fill="#666" font-size="11">模型插件</text>
+                            <text class="node-text" x="530" y="628" fill="#666" font-size="11">Ollama/Xinference 接入</text>
+                        </g>
+
+                        <!-- 用户浏览器 -->
+                        <g class="node">
+                            <rect class="node-rect" x="880" y="90" width="230" height="100" fill="#FFEBEE" stroke="#F44336" stroke-width="3"/>
+                            <text class="node-text" x="995" y="120" fill="#D32F2F" font-size="14">用户浏览器</text>
+                            <text class="node-text" x="995" y="145" fill="#666" font-size="12">http://127.0.0.1:8080</text>
+                            <text class="node-text" x="995" y="165" fill="#666" font-size="12">（React 前端）</text>
+                        </g>
+
+                        <!-- 关键连线 -->
+                        <line x1="880" y1="140" x2="220" y2="128" stroke="#F44336" stroke-width="2" marker-end="url(#arrowhead4)"/>
+                        <text x="520" y="118" fill="#F44336" font-size="11">HTTP :8080</text>
+
+                        <line x1="130" y1="165" x2="300" y2="165" stroke="#666" stroke-width="2" marker-end="url(#arrowhead4)"/>
+                        <text x="215" y="158" fill="#666" font-size="10">/api/v1</text>
+
+                        <line x1="330" y1="165" x2="700" y2="165" stroke="#666" stroke-width="2" marker-end="url(#arrowhead4)"/>
+                        <line x1="330" y1="165" x2="330" y2="215" stroke="#666" stroke-width="2" marker-end="url(#arrowhead4)"/>
+                        <line x1="270" y1="165" x2="140" y2="215" stroke="#666" stroke-width="2" marker-end="url(#arrowhead4)"/>
+                        <line x1="400" y1="165" x2="320" y2="215" stroke="#666" stroke-width="2" marker-end="url(#arrowhead4)"/>
+                        <line x1="480" y1="165" x2="520" y2="215" stroke="#666" stroke-width="2" marker-end="url(#arrowhead4)"/>
+
+                        <line x1="420" y1="140" x2="620" y2="340" stroke="#F57C00" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowhead4)"/>
+                        <text x="590" y="320" fill="#F57C00" font-size="11">工作流调用</text>
+
+                        <line x1="330" y1="465" x2="240" y2="415" stroke="#F57C00" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowhead4)"/>
+                        <text x="150" y="445" fill="#F57C00" font-size="11">LLM 推理</text>
+
+                        <line x1="380" y1="465" x2="360" y2="415" stroke="#F57C00" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowhead4)"/>
+                        <text x="395" y="445" fill="#F57C00" font-size="11">Reranker</text>
+
+                        <line x1="420" y1="165" x2="500" y2="340" stroke="#F57C00" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowhead4)"/>
+                        <text x="445" y="300" fill="#F57C00" font-size="11">RAG 精排</text>
+                    </svg>
+                </div>
+
+                <div class="info-card">
+                    <h4>部署注意事项</h4>
+                    <ul>
+                        <li><strong>端口冲突</strong>：WSL2 的 wslrelay.exe 可能占用 [::1]:80，需终止该进程；访问服务优先用 <code>127.0.0.1</code></li>
+                        <li><strong>网络配置</strong>：容器内访问宿主机服务（Ollama 等）使用 <code>host.docker.internal</code></li>
+                        <li><strong>MySQL 密码</strong>：含特殊字符（如 @）需 URL 编码（@ → %40）</li>
+                        <li><strong>内存配置</strong>：WSL2 / Docker Desktop 建议分配 ≥8GB 内存，防止资源性崩溃</li>
+                        <li><strong>模型持久化</strong>：Xinference 需挂载卷 <code>-v xinference_data:/root/.xinference</code>，模型加入自启列表</li>
+                        <li><strong>显存约束</strong>：RTX 4060 8GB，qwen2.5:3b + bge 系列常驻推理需控制并发，杜绝 OOM</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ===================== 时序图 ===================== -->
+            <div id="sequence" class="tab-content">
+                <h3 class="section-title">完整咨询流程时序图（含权益额度校验）</h3>
+                <div class="diagram-container">
+                    <svg width="1150" height="780" viewBox="0 0 1150 780">
+                        <defs>
+                            <marker id="arrowhead5" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#333" />
+                            </marker>
+                        </defs>
+                        <!-- 参与者 -->
+                        <rect x="40" y="30" width="100" height="40" fill="#FFEBEE" stroke="#F44336" rx="4"/>
+                        <text class="node-text" x="90" y="55" fill="#D32F2F" font-size="12">用户</text>
+
+                        <rect x="200" y="30" width="120" height="40" fill="#F3E5F5" stroke="#9C27B0" rx="4"/>
+                        <text class="node-text" x="260" y="55" fill="#7B1FA2" font-size="12">React 前端</text>
+
+                        <rect x="390" y="30" width="120" height="40" fill="#FFF3E0" stroke="#FF9800" rx="4"/>
+                        <text class="node-text" x="450" y="55" fill="#F57C00" font-size="12">FastAPI 后端</text>
+
+                        <rect x="580" y="30" width="120" height="40" fill="#E3F2FD" stroke="#2196F3" rx="4"/>
+                        <text class="node-text" x="640" y="55" fill="#1976D2" font-size="12">Dify 工作流</text>
+
+                        <rect x="770" y="30" width="130" height="40" fill="#E0F7FA" stroke="#00BCD4" rx="4"/>
+                        <text class="node-text" x="835" y="55" fill="#0097A7" font-size="12">三大知识库(并行)</text>
+
+                        <rect x="960" y="30" width="120" height="40" fill="#E8F5E9" stroke="#4CAF50" rx="4"/>
+                        <text class="node-text" x="1020" y="55" fill="#388E3C" font-size="12">Xinference</text>
+
+                        <!-- 生命线 -->
+                        <line x1="90" y1="70" x2="90" y2="720" stroke="#F44336" stroke-width="1" stroke-dasharray="5,5"/>
+                        <line x1="260" y1="70" x2="260" y2="720" stroke="#9C27B0" stroke-width="1" stroke-dasharray="5,5"/>
+                        <line x1="450" y1="70" x2="450" y2="720" stroke="#FF9800" stroke-width="1" stroke-dasharray="5,5"/>
+                        <line x1="640" y1="70" x2="640" y2="720" stroke="#2196F3" stroke-width="1" stroke-dasharray="5,5"/>
+                        <line x1="835" y1="70" x2="835" y2="720" stroke="#00BCD4" stroke-width="1" stroke-dasharray="5,5"/>
+                        <line x1="1020" y1="70" x2="1020" y2="720" stroke="#4CAF50" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- 消息流 -->
+                        <line x1="90" y1="110" x2="260" y2="110" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+                        <text x="175" y="100" fill="#333" font-size="11">1. 输入心理问题</text>
+
+                        <line x1="260" y1="150" x2="450" y2="150" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+                        <text x="355" y="140" fill="#333" font-size="11">2. POST /api/v1/chat（JWT）</text>
+
+                        <rect x="425" y="170" width="50" height="26" fill="#FFF3E0" stroke="#FF9800" rx="3"/>
+                        <text x="450" y="187" fill="#F57C00" font-size="10" text-anchor="middle">校验</text>
+                        <text x="490" y="187" fill="#F57C00" font-size="11">3. 每周 50 次免费额度校验（周一 00:00 重置）</text>
+
+                        <line x1="450" y1="220" x2="640" y2="220" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+                        <text x="545" y="210" fill="#333" font-size="11">4. 触发工作流（Dify API Key）</text>
+
+                        <rect x="618" y="240" width="44" height="26" fill="#E3F2FD" stroke="#2196F3" rx="3"/>
+                        <text x="640" y="257" fill="#1976D2" font-size="10" text-anchor="middle">LLM</text>
+                        <text x="675" y="257" fill="#333" font-size="11">5. 安全审核（qwen2.5:3b · temp=0）→ 风险判断 IF/ELSE</text>
+
+                        <rect x="618" y="280" width="44" height="26" fill="#E3F2FD" stroke="#2196F3" rx="3"/>
+                        <text x="640" y="297" fill="#1976D2" font-size="10" text-anchor="middle">LLM</text>
+                        <text x="675" y="297" fill="#333" font-size="11">6. 查询分解（书记员 · 3-5 个子问题）</text>
+
+                        <line x1="640" y1="330" x2="835" y2="330" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+                        <text x="700" y="320" fill="#333" font-size="11">7. 三库并行检索（药物/疾病/行业）</text>
+                        <text x="770" y="345" fill="#0097A7" font-size="10">top_k=5 · score≥0.3</text>
+
+                        <line x1="835" y1="380" x2="1020" y2="380" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)"/>
+                        <text x="878" y="370" fill="#333" font-size="11">8. 内置 Reranker 精排</text>
+
+                        <line x1="1020" y1="415" x2="835" y2="415" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)" stroke-dasharray="5,5"/>
+                        <text x="878" y="405" fill="#333" font-size="11">9. 每库 Top 5 文档</text>
+
+                        <line x1="835" y1="450" x2="640" y2="450" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)" stroke-dasharray="5,5"/>
+                        <text x="700" y="440" fill="#333" font-size="11">10. 三库检索结果</text>
+
+                        <rect x="618" y="470" width="44" height="26" fill="#E3F2FD" stroke="#2196F3" rx="3"/>
+                        <text x="640" y="487" fill="#1976D2" font-size="10" text-anchor="middle">LLM</text>
+                        <text x="675" y="487" fill="#333" font-size="11">11. 合并结果 + 咨询师回复（temp=0.7 · context 注入）</text>
+
+                        <line x1="640" y1="520" x2="450" y2="520" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)" stroke-dasharray="5,5"/>
+                        <text x="545" y="510" fill="#333" font-size="11">12. final_response</text>
+
+                        <rect x="425" y="540" width="50" height="26" fill="#FFF3E0" stroke="#FF9800" rx="3"/>
+                        <text x="450" y="557" fill="#F57C00" font-size="10" text-anchor="middle">异步</text>
+                        <text x="490" y="557" fill="#F57C00" font-size="11">13. 触发会话摘要 Agent / 危机日志（高危时）</text>
+
+                        <line x1="450" y1="590" x2="260" y2="590" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)" stroke-dasharray="5,5"/>
+                        <text x="355" y="580" fill="#333" font-size="11">14. 返回回复（Markdown）</text>
+
+                        <line x1="260" y1="625" x2="90" y2="625" stroke="#333" stroke-width="2" marker-end="url(#arrowhead5)" stroke-dasharray="5,5"/>
+                        <text x="175" y="615" fill="#333" font-size="11">15. 渲染共情回复 + 免责声明</text>
+
+                        <!-- 高危分支说明 -->
+                        <rect x="60" y="655" width="1030" height="50" fill="#FFEBEE" stroke="#F44336" rx="6"/>
+                        <text x="575" y="675" fill="#D32F2F" font-size="12" text-anchor="middle" font-weight="bold">高危分支（步骤 5 检出 INTERRUPT 时）</text>
+                        <text x="575" y="694" fill="#D32F2F" font-size="11" text-anchor="middle">安全审核 → 风险判断(true) → 危机回复（24h 热线 400-161-9995 · 鼓励就医）→ 结束，不进入检索与咨询链路，不计入免费额度</text>
+
+                        <!-- 时间标注 -->
+                        <text x="60" y="740" fill="#666" font-size="11">性能基线：检索 P95 &lt; 200ms（含精排）· 端到端 P95 &lt; 10s（本地 qwen2.5:3b 推理）· 免费AI咨询仅扣次数不耗 Token</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        const nodeInfo = {
+            'start': {
+                title: '开始节点（start）',
+                tags: [['输入', '#4CAF50']],
+                body: '接收用户输入的心理问题或感受描述（paragraph 类型，最长 2048 字），变量名 text。所有后续节点通过 {{#start.text#}} 引用原始输入。'
+            },
+            'safety': {
+                title: '安全审核（safety_audit）',
+                tags: [['LLM', '#2196F3'], ['qwen2.5:3b · temp=0', '#1976D2']],
+                body: '心理健康安全审核员，检测自杀、自残、伤害他人等危机信号（关键词：不想活了、想死、结束生命、活着没意思、自残、报复等），严格输出 JSON {action: PROCEED/INTERRUPT, reason}。温度设为 0 保证判断确定性。'
+            },
+            'parse_safety': {
+                title: '解析安全审核（parse_safety）',
+                tags: [['代码节点', '#FF9800']],
+                body: 'Python 容错解析 LLM 输出：优先 json.loads，失败时正则提取 {...} 兜底，最终归一化 action 为 PROCEED / INTERRUPT，避免 LLM 输出格式抖动导致流程中断。'
+            },
+            'risk': {
+                title: '风险判断（risk_check）',
+                tags: [['IF/ELSE', '#9C27B0']],
+                body: '条件分支：action == INTERRUPT → 危机回复（高危分支）；否则 → 查询分解（安全分支）。安全分支为硬编码逻辑，不依赖 Agent 自主决策，确保高危言论 100% 拦截、零漏判。'
+            },
+            'crisis': {
+                title: '危机回复（crisis_response）',
+                tags: [['LLM', '#F44336'], ['qwen2.5:3b · temp=0.3', '#D32F2F']],
+                body: '高危分支：生成温暖关切的危机干预回复，必须包含全国 24 小时心理援助热线（400-161-9995）、北京心理危机研究与干预中心（010-82951332）、希望24热线、生命热线，鼓励立即就医（120/急诊），附免责声明。输出后直达结束节点，不进入检索与咨询链路。'
+            },
+            'decompose': {
+                title: '查询分解（query_decompose）',
+                tags: [['LLM', '#2196F3'], ['qwen2.5:3b · temp=0.5', '#1976D2']],
+                body: '书记员角色：将用户问题拆解为 3-5 个独立的知识库检索子问题，覆盖情绪、行为、认知、生理、社会关系层面，每个子问题简洁独立、适合检索。输出 JSON {sub_questions: [...]}。'
+            },
+            'parse_decompose': {
+                title: '解析分解（parse_decompose）',
+                tags: [['代码节点', '#FF9800']],
+                body: '提取 sub_questions 数组，JSON 解析失败时兜底为原文前 100 字作为单一子问题，保证检索链路永不中断。'
+            },
+            'join': {
+                title: '合并子问题（join_subquestions）',
+                tags: [['代码节点', '#FF9800']],
+                body: '将子问题数组合并为查询字符串 query_string，供三大知识库检索节点共用同一查询输入，保证三库检索口径一致。'
+            },
+            'med_kb': {
+                title: '药物知识检索（medication_retrieval）',
+                tags: [['知识库', '#00BCD4'], ['内置精排', '#0097A7']],
+                body: '知识库 ID 479f9754-0dde-4a4c-894b-eb76bc2d4131。检索药物适应症、用法用量、副作用、相互作用。top_k=5、score_threshold=0.3，启用 Xinference bge-reranker-v2-m3 重排序（reranking_mode: reranking_model）。'
+            },
+            'dis_kb': {
+                title: '疾病知识检索（disease_retrieval）',
+                tags: [['知识库', '#00BCD4'], ['内置精排', '#0097A7']],
+                body: '知识库 ID e9ed98d1-fbd0-4fbb-8da7-768298f5e5df。检索疾病症状、诊断标准、病因、鉴别诊断。top_k=5、score_threshold=0.3，同样启用内置 Reranker 精排。'
+            },
+            'ind_kb': {
+                title: '行业知识检索（industry_retrieval）',
+                tags: [['知识库', '#00BCD4'], ['内置精排', '#0097A7']],
+                body: '知识库 ID e83dcafa-c59a-42de-8501-5d9f244e26e3。检索心理咨询行业知识、学习路径、伦理规范。top_k=5、score_threshold=0.3，同样启用内置 Reranker 精排。三库并行执行，跨领域问题（症状+用药）零漏检。'
+            },
+            'merge': {
+                title: '合并检索结果（merge_results）',
+                tags: [['代码节点', '#FF9800']],
+                body: '将三库检索结果按「=== 药物知识 === / === 疾病知识 === / === 行业知识 ===」三段分组拼接为 merged_knowledge，保留知识来源结构，容错处理 dict/list/str 多种返回形态。'
+            },
+            'counselor': {
+                title: '咨询师回复（counselor_response）',
+                tags: [['LLM', '#2196F3'], ['qwen2.5:3b · temp=0.7', '#1976D2']],
+                body: '温暖专业的心理咨询师：第一段共情回应情绪 → 第二段结合检索知识自然分析 → 分行给出可操作建议 → 关怀收尾 + 斜体免责声明。检索知识通过 #context#（merged_knowledge）注入，全程第二人称"您"，回复 300-500 字，无标签化输出。'
+            },
+            'end': {
+                title: '正常结束（end_normal）',
+                tags: [['输出', '#4CAF50']],
+                body: '统一出口节点：输出 final_response（咨询师回复或危机回复均汇于此），便于后端统一解析。DSL 共 18 条边：e1-e4、e7-e18（危机回复经 e18 直达本节点）。'
+            }
+        };
+
+        function showNodeInfo(nodeId) {
+            const info = nodeInfo[nodeId];
+            if (!info) return;
+            const panel = document.getElementById('infoPanel');
+            document.getElementById('infoTitle').textContent = '📌 ' + info.title;
+            document.getElementById('infoTags').innerHTML = info.tags.map(
+                t => '<span class="tag" style="background:' + t[1] + '">' + t[0] + '</span>'
+            ).join('');
+            document.getElementById('infoBody').textContent = info.body;
+            panel.style.display = 'block';
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideNodeInfo() {
+            document.getElementById('infoPanel').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
