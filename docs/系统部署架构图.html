@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智心人 PsyCareAI 系统部署架构图</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .header .version {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 4px 14px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .content { padding: 30px; }
+        .section { margin-bottom: 40px; }
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        svg { display: block; margin: 0 auto; }
+        .node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .node:hover { filter: brightness(1.1); }
+        .node-rect {
+            rx: 8;
+            ry: 8;
+            stroke-width: 2;
+        }
+        .node-text {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            font-size: 12px;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            fill: white;
+            font-weight: 500;
+        }
+        .port-text {
+            font-size: 10px;
+            fill: #666;
+            text-anchor: middle;
+        }
+        .edge {
+            stroke: #999;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+        }
+        .edge-dependency {
+            stroke: #667eea;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead-purple);
+            stroke-dasharray: 5,5;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>智心人 PsyCareAI 系统部署架构图</h1>
+            <p>Docker Compose 容器化部署架构（向量库 Milvus standalone + etcd + MinIO）</p>
+            <span class="version">V3.0 · 2026-09-21</span>
+        </div>
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title">容器部署架构</h2>
+                <div class="diagram-container">
+                    <svg width="1200" height="800" viewBox="0 0 1200 800">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#999" />
+                            </marker>
+                            <marker id="arrowhead-purple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                            </marker>
+                            <linearGradient id="grad-backend" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="grad-frontend" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#f093fb;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#f5576c;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="grad-db" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#4facfe;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#00f2fe;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="grad-cache" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#fa709a;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#fee140;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="grad-graph" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#30cfd0;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#330867;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="grad-vector" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#a8edea;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#fed6e3;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="grad-external" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ffecd2;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#fcb69f;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- 应用层 -->
+                        <rect x="50" y="50" width="1100" height="200" fill="#f0f4ff" rx="10" stroke="#667eea" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="600" y="80" font-size="16" fill="#667eea" font-weight="bold" text-anchor="middle">应用层 (Application Layer)</text>
+
+                        <!-- Frontend -->
+                        <g class="node">
+                            <rect class="node-rect" x="150" y="120" width="180" height="80" fill="url(#grad-frontend)" stroke="#f5576c"/>
+                            <text class="node-text" x="240" y="150">前端容器</text>
+                            <text class="node-text" x="240" y="170">frontend</text>
+                            <text class="port-text" x="240" y="215">8080 → 80</text>
+                        </g>
+
+                        <!-- Backend -->
+                        <g class="node">
+                            <rect class="node-rect" x="500" y="120" width="180" height="80" fill="url(#grad-backend)" stroke="#764ba2"/>
+                            <text class="node-text" x="590" y="150">后端容器</text>
+                            <text class="node-text" x="590" y="170">backend</text>
+                            <text class="port-text" x="590" y="215">8001 → 8000</text>
+                        </g>
+
+                        <!-- Crisis Logger -->
+                        <g class="node">
+                            <rect class="node-rect" x="850" y="120" width="180" height="80" fill="url(#grad-backend)" stroke="#764ba2"/>
+                            <text class="node-text" x="940" y="150">危机日志服务</text>
+                            <text class="node-text" x="940" y="170">crisis-logger</text>
+                            <text class="port-text" x="940" y="215">8002 → 8000</text>
+                        </g>
+
+                        <!-- 数据层 -->
+                        <rect x="50" y="300" width="1100" height="200" fill="#f0fff4" rx="10" stroke="#4facfe" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="600" y="330" font-size="16" fill="#4facfe" font-weight="bold" text-anchor="middle">数据层 (Data Layer)</text>
+
+                        <!-- MySQL -->
+                        <g class="node">
+                            <rect class="node-rect" x="100" y="370" width="160" height="80" fill="url(#grad-db)" stroke="#00f2fe"/>
+                            <text class="node-text" x="180" y="400">关系数据库</text>
+                            <text class="node-text" x="180" y="420">MySQL 8.0</text>
+                            <text class="port-text" x="180" y="465">3306 → 3306</text>
+                        </g>
+
+                        <!-- Redis -->
+                        <g class="node">
+                            <rect class="node-rect" x="320" y="370" width="160" height="80" fill="url(#grad-cache)" stroke="#fee140"/>
+                            <text class="node-text" x="400" y="400">缓存数据库</text>
+                            <text class="node-text" x="400" y="420">Redis 7</text>
+                            <text class="port-text" x="400" y="465">16379 → 6379</text>
+                        </g>
+
+                        <!-- Neo4j -->
+                        <g class="node">
+                            <rect class="node-rect" x="540" y="370" width="160" height="80" fill="url(#grad-graph)" stroke="#330867"/>
+                            <text class="node-text" x="620" y="400">图数据库</text>
+                            <text class="node-text" x="620" y="420">Neo4j 5.26</text>
+                            <text class="port-text" x="620" y="465">17474/17687</text>
+                        </g>
+
+                        <!-- Milvus -->
+                        <g class="node">
+                            <rect class="node-rect" x="760" y="370" width="160" height="80" fill="url(#grad-vector)" stroke="#fed6e3"/>
+                            <text class="node-text" x="840" y="400">向量数据库</text>
+                            <text class="node-text" x="840" y="420">Milvus 2.4.6</text>
+                            <text class="port-text" x="840" y="465">19530 / 9091</text>
+                        </g>
+
+                        <!-- 外部服务层 -->
+                        <rect x="50" y="550" width="1100" height="200" fill="#fff8f0" rx="10" stroke="#fcb69f" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="600" y="580" font-size="16" fill="#fcb69f" font-weight="bold" text-anchor="middle">外部服务层 (External Services)</text>
+
+                        <!-- Dify -->
+                        <g class="node">
+                            <rect class="node-rect" x="200" y="620" width="200" height="80" fill="url(#grad-external)" stroke="#fcb69f"/>
+                            <text class="node-text" x="300" y="650" fill="#333">AI 工作流平台</text>
+                            <text class="node-text" x="300" y="670" fill="#333">Dify</text>
+                            <text class="port-text" x="300" y="715">host.docker.internal</text>
+                        </g>
+
+                        <!-- Ollama -->
+                        <g class="node">
+                            <rect class="node-rect" x="500" y="620" width="200" height="80" fill="url(#grad-external)" stroke="#fcb69f"/>
+                            <text class="node-text" x="600" y="650" fill="#333">本地 LLM 服务</text>
+                            <text class="node-text" x="600" y="670" fill="#333">Ollama</text>
+                            <text class="port-text" x="600" y="715">localhost:11434</text>
+                        </g>
+
+                        <!-- Xinference -->
+                        <g class="node">
+                            <rect class="node-rect" x="800" y="620" width="200" height="80" fill="url(#grad-external)" stroke="#fcb69f"/>
+                            <text class="node-text" x="900" y="650" fill="#333">重排服务</text>
+                            <text class="node-text" x="900" y="670" fill="#333">Xinference</text>
+                            <text class="port-text" x="900" y="715">api.xinference.ai</text>
+                        </g>
+
+                        <!-- 依赖关系连线 -->
+                        <!-- Backend → MySQL -->
+                        <line class="edge-dependency" x1="590" y1="200" x2="180" y2="370"/>
+                        <!-- Backend → Redis -->
+                        <line class="edge-dependency" x1="590" y1="200" x2="400" y2="370"/>
+                        <!-- Backend → Neo4j -->
+                        <line class="edge-dependency" x1="590" y1="200" x2="620" y2="370"/>
+                        <!-- Backend → Milvus -->
+                        <line class="edge-dependency" x1="590" y1="200" x2="840" y2="370"/>
+                        <!-- Backend → Dify -->
+                        <line class="edge" x1="590" y1="200" x2="300" y2="620"/>
+                        <!-- Backend → Ollama -->
+                        <line class="edge" x1="590" y1="200" x2="600" y2="620"/>
+                        <!-- Backend → Crisis Logger -->
+                        <line class="edge" x1="680" y1="160" x2="850" y2="160"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                    <span>后端服务</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                    <span>前端服务</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+                    <span>数据库</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);"></div>
+                    <span>缓存</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);"></div>
+                    <span>图数据库</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);"></div>
+                    <span>向量数据库</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);"></div>
+                    <span>外部服务</span>
+                </div>
+                <div class="legend-item">
+                    <svg width="40" height="20">
+                        <line x1="0" y1="10" x2="40" y2="10" stroke="#667eea" stroke-width="2" stroke-dasharray="5,5"/>
+                        <polygon points="35,7 40,10 35,13" fill="#667eea"/>
+                    </svg>
+                    <span>依赖关系</span>
+                </div>
+                <div class="legend-item">
+                    <svg width="40" height="20">
+                        <line x1="0" y1="10" x2="40" y2="10" stroke="#999" stroke-width="2"/>
+                        <polygon points="35,7 40,10 35,13" fill="#999"/>
+                    </svg>
+                    <span>调用关系</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
