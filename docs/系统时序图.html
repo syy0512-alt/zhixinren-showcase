@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智心人 PsyCareAI 系统时序图</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .header .version {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 4px 14px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .content { padding: 30px; }
+        .section { margin-bottom: 50px; }
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        svg text {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>智心人 PsyCareAI 系统时序图</h1>
+            <p>核心交互序列详解</p>
+            <span class="version">V3.0 · 2026-09-21</span>
+        </div>
+        <div class="content">
+            <!-- 1. AI 咨询时序图 -->
+            <div class="section">
+                <h2 class="section-title">1. AI 智能咨询交互时序</h2>
+                <div class="diagram-container">
+                    <svg width="1100" height="700" viewBox="0 0 1100 700">
+                        <defs>
+                            <marker id="arrow-sync" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#667eea"/>
+                            </marker>
+                            <marker id="arrow-async" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#30cfd0"/>
+                            </marker>
+                            <marker id="arrow-return" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+                                <polygon points="10 0, 0 3, 10 6" fill="#4caf50"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Lifelines -->
+                        <!-- User -->
+                        <rect x="50" y="40" width="100" height="40" rx="6" fill="#4facfe" stroke="#00f2fe" stroke-width="2"/>
+                        <text x="100" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">用户</text>
+                        <line x1="100" y1="80" x2="100" y2="660" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Frontend -->
+                        <rect x="220" y="40" width="100" height="40" rx="6" fill="#f093fb" stroke="#f5576c" stroke-width="2"/>
+                        <text x="270" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">前端</text>
+                        <line x1="270" y1="80" x2="270" y2="660" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Backend -->
+                        <rect x="400" y="40" width="100" height="40" rx="6" fill="#667eea" stroke="#764ba2" stroke-width="2"/>
+                        <text x="450" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">后端 API</text>
+                        <line x1="450" y1="80" x2="450" y2="660" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Dify -->
+                        <rect x="580" y="40" width="100" height="40" rx="6" fill="#ff9800" stroke="#e65100" stroke-width="2"/>
+                        <text x="630" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Dify</text>
+                        <line x1="630" y1="80" x2="630" y2="660" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Database -->
+                        <rect x="780" y="40" width="100" height="40" rx="6" fill="#30cfd0" stroke="#330867" stroke-width="2"/>
+                        <text x="830" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">数据库</text>
+                        <line x1="830" y1="80" x2="830" y2="660" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Crisis -->
+                        <rect x="950" y="40" width="100" height="40" rx="6" fill="#D32F2F" stroke="#B71C1C" stroke-width="2"/>
+                        <text x="1000" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">危机干预</text>
+                        <line x1="1000" y1="80" x2="1000" y2="660" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Sequence 1: User sends message -->
+                        <line x1="100" y1="120" x2="270" y2="120" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync)"/>
+                        <text x="185" y="115" text-anchor="middle" fill="#333" font-size="11">1. 输入咨询内容</text>
+
+                        <!-- Sequence 2: Frontend to Backend -->
+                        <line x1="270" y1="160" x2="450" y2="160" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync)"/>
+                        <text x="360" y="155" text-anchor="middle" fill="#333" font-size="11">2. POST /chat/{sid}/message</text>
+
+                        <!-- Sequence 3: Backend checks quota -->
+                        <line x1="450" y1="200" x2="830" y2="200" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync)"/>
+                        <text x="640" y="195" text-anchor="middle" fill="#333" font-size="11">3. 检查周额度（50次免费）</text>
+                        <line x1="830" y1="220" x2="450" y2="220" stroke="#4caf50" stroke-width="2" marker-end="url(#arrow-return)"/>
+                        <text x="640" y="235" text-anchor="middle" fill="#4caf50" font-size="10">额度充足</text>
+
+                        <!-- Sequence 4: Backend to Dify -->
+                        <line x1="450" y1="260" x2="630" y2="260" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync)"/>
+                        <text x="540" y="255" text-anchor="middle" fill="#333" font-size="11">4. 调用工作流 /workflows/run</text>
+
+                        <!-- Sequence 5: Dify processes -->
+                        <rect x="580" y="280" width="100" height="60" rx="6" fill="#fff3e0" stroke="#ff9800" stroke-width="1"/>
+                        <text x="630" y="300" text-anchor="middle" fill="#e65100" font-size="10">5. 多智能体处理</text>
+                        <text x="630" y="315" text-anchor="middle" fill="#e65100" font-size="9">安全审核→知识检索</text>
+                        <text x="630" y="328" text-anchor="middle" fill="#e65100" font-size="9">→咨询师回复</text>
+
+                        <!-- Sequence 6: Dify streams back -->
+                        <line x1="630" y1="360" x2="450" y2="360" stroke="#30cfd0" stroke-width="2" marker-end="url(#arrow-async)"/>
+                        <text x="540" y="355" text-anchor="middle" fill="#30cfd0" font-size="11">6. SSE 流式返回</text>
+
+                        <!-- Sequence 7: Backend saves to DB -->
+                        <line x1="450" y1="400" x2="830" y2="400" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync)"/>
+                        <text x="640" y="395" text-anchor="middle" fill="#333" font-size="11">7. 保存对话记录</text>
+
+                        <!-- Sequence 8: Crisis detection -->
+                        <line x1="450" y1="440" x2="1000" y2="440" stroke="#D32F2F" stroke-width="2" marker-end="url(#arrow-sync)"/>
+                        <text x="725" y="435" text-anchor="middle" fill="#D32F2F" font-size="11">8. 危机检测（HIGH/CRITICAL）</text>
+                        <line x1="1000" y1="460" x2="450" y2="460" stroke="#4caf50" stroke-width="2" marker-end="url(#arrow-return)"/>
+                        <text x="725" y="475" text-anchor="middle" fill="#4caf50" font-size="10">无危机 / 已通知</text>
+
+                        <!-- Sequence 9: Backend to Frontend -->
+                        <line x1="450" y1="500" x2="270" y2="500" stroke="#30cfd0" stroke-width="2" marker-end="url(#arrow-async)"/>
+                        <text x="360" y="495" text-anchor="middle" fill="#30cfd0" font-size="11">9. SSE 推送回复</text>
+
+                        <!-- Sequence 10: Frontend to User -->
+                        <line x1="270" y1="540" x2="100" y2="540" stroke="#4caf50" stroke-width="2" marker-end="url(#arrow-return)"/>
+                        <text x="185" y="535" text-anchor="middle" fill="#4caf50" font-size="11">10. 实时展示回复</text>
+
+                        <!-- Sequence 11: Background tasks -->
+                        <rect x="350" y="580" width="200" height="60" rx="6" fill="#e8f5e9" stroke="#4caf50" stroke-width="1"/>
+                        <text x="450" y="600" text-anchor="middle" fill="#2e7d32" font-size="10">11. 后台异步任务</text>
+                        <text x="450" y="615" text-anchor="middle" fill="#2e7d32" font-size="9">生成会话摘要 + 个案档案</text>
+                        <text x="450" y="628" text-anchor="middle" fill="#2e7d32" font-size="9">推送档案审查通知</text>
+
+                        <!-- Time axis -->
+                        <text x="50" y="680" fill="#999" font-size="10">时间 →</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 2. 档案生成时序图 -->
+            <div class="section">
+                <h2 class="section-title">2. 档案生成交互时序（5 阶段 SSE 流式进度）</h2>
+                <div class="diagram-container">
+                    <svg width="1100" height="750" viewBox="0 0 1100 750">
+                        <defs>
+                            <marker id="arrow-sync2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#667eea"/>
+                            </marker>
+                            <marker id="arrow-async2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#30cfd0"/>
+                            </marker>
+                            <marker id="arrow-return2" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+                                <polygon points="10 0, 0 3, 10 6" fill="#4caf50"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Lifelines -->
+                        <!-- Counselor -->
+                        <rect x="50" y="40" width="120" height="40" rx="6" fill="#f093fb" stroke="#f5576c" stroke-width="2"/>
+                        <text x="110" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">咨询师/超管</text>
+                        <line x1="110" y1="80" x2="110" y2="710" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Frontend -->
+                        <rect x="250" y="40" width="100" height="40" rx="6" fill="#f093fb" stroke="#f5576c" stroke-width="2"/>
+                        <text x="300" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">前端页面</text>
+                        <line x1="300" y1="80" x2="300" y2="710" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Backend -->
+                        <rect x="450" y="40" width="100" height="40" rx="6" fill="#667eea" stroke="#764ba2" stroke-width="2"/>
+                        <text x="500" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">后端 API</text>
+                        <line x1="500" y1="80" x2="500" y2="710" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Database -->
+                        <rect x="650" y="40" width="100" height="40" rx="6" fill="#30cfd0" stroke="#330867" stroke-width="2"/>
+                        <text x="700" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">数据库</text>
+                        <line x1="700" y1="80" x2="700" y2="710" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Dify -->
+                        <rect x="850" y="40" width="100" height="40" rx="6" fill="#ff9800" stroke="#e65100" stroke-width="2"/>
+                        <text x="900" y="65" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Dify Agent</text>
+                        <line x1="900" y1="80" x2="900" y2="710" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- Sequence 1: Trigger -->
+                        <line x1="110" y1="120" x2="300" y2="120" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync2)"/>
+                        <text x="205" y="115" text-anchor="middle" fill="#333" font-size="11">1. 选择用户，点击"生成档案"</text>
+
+                        <!-- Sequence 2: Frontend to Backend -->
+                        <line x1="300" y1="160" x2="500" y2="160" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync2)"/>
+                        <text x="400" y="155" text-anchor="middle" fill="#333" font-size="11">2. POST /archive/generate</text>
+
+                        <!-- Stage 1: Data Collection -->
+                        <rect x="400" y="180" width="200" height="80" rx="6" fill="#e3f2fd" stroke="#2196f3" stroke-width="2"/>
+                        <text x="500" y="200" text-anchor="middle" fill="#1976d2" font-size="12" font-weight="bold">阶段 1：数据收集</text>
+                        <text x="500" y="218" text-anchor="middle" fill="#1976d2" font-size="10">• AI 咨询对话记录</text>
+                        <text x="500" y="233" text-anchor="middle" fill="#1976d2" font-size="10">• 人工咨询对话记录</text>
+                        <text x="500" y="248" text-anchor="middle" fill="#1976d2" font-size="10">• 知识库查询 + 个人资料 + 测评</text>
+
+                        <line x1="500" y1="260" x2="700" y2="260" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync2)"/>
+                        <text x="600" y="275" text-anchor="middle" fill="#333" font-size="10">查询 5 个数据源</text>
+
+                        <line x1="700" y1="290" x2="500" y2="290" stroke="#4caf50" stroke-width="2" marker-end="url(#arrow-return2)"/>
+                        <text x="600" y="305" text-anchor="middle" fill="#4caf50" font-size="10">返回用户数据</text>
+
+                        <!-- SSE Progress 1 -->
+                        <line x1="500" y1="320" x2="300" y2="320" stroke="#30cfd0" stroke-width="2" marker-end="url(#arrow-async2)"/>
+                        <text x="400" y="315" text-anchor="middle" fill="#30cfd0" font-size="10">SSE: 数据收集完成</text>
+
+                        <!-- Stage 2: Information Integration -->
+                        <rect x="400" y="340" width="200" height="60" rx="6" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
+                        <text x="500" y="360" text-anchor="middle" fill="#7b1fa2" font-size="12" font-weight="bold">阶段 2：信息整合</text>
+                        <text x="500" y="378" text-anchor="middle" fill="#7b1fa2" font-size="10">综合判断用户风险等级</text>
+
+                        <line x1="500" y1="400" x2="300" y2="400" stroke="#30cfd0" stroke-width="2" marker-end="url(#arrow-async2)"/>
+                        <text x="400" y="395" text-anchor="middle" fill="#30cfd0" font-size="10">SSE: 信息整合完成</text>
+
+                        <!-- Stage 3: Archive Generation -->
+                        <rect x="400" y="420" width="200" height="60" rx="6" fill="#fff3e0" stroke="#ff9800" stroke-width="2"/>
+                        <text x="500" y="440" text-anchor="middle" fill="#e65100" font-size="12" font-weight="bold">阶段 3：档案生成</text>
+                        <text x="500" y="458" text-anchor="middle" fill="#e65100" font-size="10">调用 Dify Agent 生成 7 模块</text>
+
+                        <line x1="500" y1="480" x2="900" y2="480" stroke="#667eea" stroke-width="2" marker-end="url(#arrow-sync2)"/>
+                        <text x="700" y="475" text-anchor="middle" fill="#333" font-size="10">调用档案生成 Agent</text>
+
+                        <line x1="900" y1="500" x2="500" y2="500" stroke="#4caf50" stroke-width="2" marker-end="url(#arrow-return2)"/>
+                        <text x="700" y="515" text-anchor="middle" fill="#4caf50" font-size="10">返回档案模块</text>
+
+                        <line x1="500" y1="530" x2="300" y2="530" stroke="#30cfd0" stroke-width="2" marker-end="url(#arrow-async2)"/>
+                        <text x="400" y="525" text-anchor="middle" fill="#30cfd0" font-size="10">SSE: 档案生成完成</text>
+
+                        <!-- Stage 4: Risk Rating -->
+                        <rect x="400" y="550" width="200" height="60" rx="6" fill="#ffebee" stroke="#f44336" stroke-width="2"/>
+                        <text x="500" y="570" text-anchor="middle" fill="#c62828" font-size="12" font-weight="bold">阶段 4：风险评级</text>
+                        <text x="500" y="588" text-anchor="middle" fill="#c62828" font-size="10">A/B/C/D 四级评定</text>
+
+                        <line x1="500" y1="610" x2="300" y2="610" stroke="#30cfd0" stroke-width="2" marker-end="url(#arrow-async2)"/>
+                        <text x="400" y="605" text-anchor="middle" fill="#30cfd0" font-size="10">SSE: 风险评级完成</text>
+
+                        <!-- Stage 5: Disease Prediction -->
+                        <rect x="400" y="630" width="200" height="60" rx="6" fill="#fce4ec" stroke="#e91e63" stroke-width="2"/>
+                        <text x="500" y="650" text-anchor="middle" fill="#ad1457" font-size="12" font-weight="bold">阶段 5：疾病预判</text>
+                        <text x="500" y="668" text-anchor="middle" fill="#ad1457" font-size="10">仅 A 级触发（精神病/狂躁症等）</text>
+
+                        <line x1="500" y1="690" x2="300" y2="690" stroke="#30cfd0" stroke-width="2" marker-end="url(#arrow-async2)"/>
+                        <text x="400" y="685" text-anchor="middle" fill="#30cfd0" font-size="10">SSE: 完成</text>
+
+                        <!-- Final Result -->
+                        <line x1="500" y1="710" x2="300" y2="710" stroke="#4caf50" stroke-width="2" marker-end="url(#arrow-return2)"/>
+                        <text x="400" y="725" text-anchor="middle" fill="#4caf50" font-size="11">返回 Markdown 档案 + 风险等级</text>
+
+                        <!-- Time axis -->
+                        <text x="50" y="740" fill="#999" font-size="10">时间 →</text>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #4facfe;"></div>
+                    <span>用户</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                    <span>前端界面</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                    <span>后端服务</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);"></div>
+                    <span>数据存储</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ff9800;"></div>
+                    <span>外部服务</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #D32F2F;"></div>
+                    <span>危机干预</span>
+                </div>
+                <div class="legend-item">
+                    <svg width="30" height="20">
+                        <line x1="0" y1="10" x2="30" y2="10" stroke="#667eea" stroke-width="2"/>
+                        <polygon points="25,7 30,10 25,13" fill="#667eea"/>
+                    </svg>
+                    <span>同步调用</span>
+                </div>
+                <div class="legend-item">
+                    <svg width="30" height="20">
+                        <line x1="0" y1="10" x2="30" y2="10" stroke="#30cfd0" stroke-width="2"/>
+                        <polygon points="25,7 30,10 25,13" fill="#30cfd0"/>
+                    </svg>
+                    <span>异步推送（SSE）</span>
+                </div>
+                <div class="legend-item">
+                    <svg width="30" height="20">
+                        <line x1="0" y1="10" x2="30" y2="10" stroke="#4caf50" stroke-width="2"/>
+                        <polygon points="5,7 0,10 5,13" fill="#4caf50"/>
+                    </svg>
+                    <span>返回响应</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
